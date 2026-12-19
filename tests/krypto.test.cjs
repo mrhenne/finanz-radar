@@ -39,7 +39,7 @@ test('FIFO mit Gebühren: 4 Einheiten zu 300 € (Gebühr 10 €) aus den ältes
 test('Verkauf über den Bestand hinaus wird abgelehnt und verändert nichts', () => {
   const app = loadApp({ now: NOW, tz: 'Europe/Berlin', fixture: base([coin()]) });
   sell(app, 'k1', { q: 6, p: 300 });
-  assert.ok(app.alerts.some(a => a.includes('Mehr als vorhanden')));
+  assert.ok(app.el('tq_f').textContent.includes('Du hast nur 5'), 'Fehler steht am Feld');
   assert.equal(app.h.S().sales.length, 0);
   assert.equal(app.h.S().as[0].q, 5);
 });
@@ -84,7 +84,7 @@ test('Durchschnittskaufpreis: 2 × 100 € und 3 × 200 € ergeben Ø 160 €',
   const app = loadApp({ now: NOW, tz: 'Europe/Berlin', fixture: base([coin()]) });
   app.h.setTab('crypto');
   const html = app.render();
-  assert.ok(html.includes('Ø 160 €'), 'Ø Kauf im Krypto-Tab');
+  assert.ok(html.includes('Ø Kauf 160 €'), 'Ø Kauf im Krypto-Tab');
 });
 
 test('Positionen ohne Einstand (c = 0): kein Gewinn angezeigt, keine NaN', () => {

@@ -71,10 +71,6 @@ test('Touch-Ziele: Tab-Schaltflächen mindestens 44 px hoch', () => {
   assert.match(css, /\.tabs button\{[^}]*min-height:44px/);
 });
 
-test('Touch-Ziele: Kopfzeilen-Icons haben 44 px Trefferfläche', () => {
-  assert.match(css, /\.top \.x::after\{[^}]*inset:-\d+px/);
-});
-
 test('Schnellerfassung-Sheet scrollt bei kleinem Display', () => {
   assert.match(css, /\.qsh>div\{[^}]*max-height:[^;]+;[^}]*overflow-y:auto/);
 });
@@ -105,39 +101,18 @@ test('Eingabefelder: Schrift mindestens 16 px (kein Zoom in iOS), auch inline', 
   assert.deepEqual(small, [], 'Eingabefeld unter 16 px');
 });
 
-// Trefferflächen: Box-Maße aus der Probe bei 375 px (Kopfzeilen-Icon 28 × 25 px,
-// Abschnittskopf-Span 15 px hoch, Chip 31 px hoch). Geprüft werden die Erweiterungen (::after) in CSS.
-test('Kopfzeilen-Icons: Trefferfläche mindestens 44 px breit und hoch', () => {
-  // ◉ reicht nach links, ☀ nach rechts; die Lücke dazwischen gehört keinem doppelt
-  const four = '(-?\\d+)(?:px)? (-?\\d+)(?:px)? (-?\\d+)(?:px)? (-?\\d+)(?:px)?';
-  const auge = css.match(new RegExp('\\.top \\.x:not\\(#th\\)::after\\{inset:' + four + '\\}'));
-  const sonne = css.match(new RegExp('#th::after\\{inset:' + four + '\\}'));
-  assert.ok(auge && sonne, 'Erweiterungen der Kopfzeilen-Icons fehlen');
-  assert.ok(28 + Math.abs(Number(auge[4])) >= 44, '◉ zu schmal');
-  assert.ok(28 + Math.abs(Number(sonne[2])) >= 44, '☀ zu schmal');
-  assert.ok(25 + 2 * Math.abs(Number(auge[1])) >= 44, '◉ zu niedrig');
-  assert.ok(25 + 2 * Math.abs(Number(sonne[1])) >= 44, '☀ zu niedrig');
+// Seit dem Umbau sind die Flächen selbst mindestens 44 px groß, ohne unsichtbare Erweiterung.
+test('Trefferflächen: Kopfzeilen-Icons, Abschnittskopf, Chips und Schaltflächen sind 44 px groß', () => {
+  const regel = sel => { const m = css.match(new RegExp('(?:^|\\n|,)' + sel.replace(/[.]/g, '\\.') + '(?:,[^{]*)?\\{([^}]*)\\}')); assert.ok(m, 'Regel fehlt: ' + sel); return m[1]; };
+  for (const sel of ['.btn', '.chip', '.pt', '.ac', '.tl', '.rg']) assert.match(regel(sel), /min-height:(4[4-9]|[5-9]\d)px/, sel + ' zu niedrig');
+  for (const sel of ['.btn.x', '.pt']) assert.match(regel(sel), /(?:min-)?width:(4[4-9]|[5-9]\d)px/, sel + ' zu schmal');
 });
 
-// Die Rechnung aus dem CSS allein überschätzt die Fläche: Probe bei −15 px ergab 41 px (Ziel 44).
-// Deshalb die gemessenen Werte als Grenze: Abschnittskopf −22 px (47 px), Chip −8 px (46 px).
-test('Trefferflächen: Abschnittskopf und Chip mindestens 44 px hoch (Erweiterung je Seite)', () => {
-  const h2 = css.match(/\.panel h2>span\[data-click\]::after\{content:"";position:absolute;inset:(-?\d+)px/);
-  const chip = css.match(/\.chip::after\{content:"";position:absolute;inset:(-?\d+)px/);
-  assert.ok(h2 && chip, 'Erweiterungen fehlen');
-  assert.ok(Math.abs(Number(h2[1])) >= 22, 'Abschnittskopf: Erweiterung unter 22 px');
-  assert.ok(Math.abs(Number(chip[1])) >= 8, 'Chip: Erweiterung unter 8 px');
-});
-
-test('Vorschau-Tabelle: bei 375 bis 430 px kleinere Schrift und Innenabstand, ab 431 px unverändert', () => {
-  assert.match(js, /<table class="pvt">/);
-  assert.match(css, /@media \(max-width:430px\)\{\.pvt:not\(\.cmp\)\{font-size:11px\}\.pvt:not\(\.cmp\) th,\.pvt:not\(\.cmp\) td\{padding:6px 4px\}/);
-});
-
-test('Kategorie-Farben: nur der ■-Marker ist farbig und aria-hidden, der Name steht in Textfarbe', () => {
-  assert.doesNotMatch(js, /style="color:[^"]*">■[^<]/, 'Farbe und Text im selben Element');
-  assert.doesNotMatch(js, /<i style="color:/, 'Marker als <i> ohne aria-hidden');
-  assert.ok((js.match(/<span aria-hidden="true" style="color:/g) || []).length >= 3, 'Marker-Muster fehlt');
+test('Farbpunkte: farbig und aria-hidden, der Name steht in Textfarbe', () => {
+  assert.doesNotMatch(js, /■/, 'Schriftzeichen als Marker');
+  const pkt = js.match(/<span class="pkt"[^>]*>/g) || [];
+  assert.ok(pkt.length >= 3, 'Farbpunkte fehlen');
+  assert.ok(pkt.every(p => /aria-hidden="true"/.test(p)), 'Farbpunkt ohne aria-hidden');
 });
 
 // Bewegung nur für sich ändernde Inhalte (Design-Hinweis): Endlos läuft im Stylesheet allein der Live-Punkt bei laufender Synchronisierung.

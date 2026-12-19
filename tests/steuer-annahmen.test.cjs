@@ -106,14 +106,16 @@ test('Auswahl über die Oberfläche speichert in S.f und zeigt die Annahmen', ()
   a.ctx.setKist(0);
   assert.equal(a.h.S().f.kist, 0);
   a.h.setTab('tax');
+  a.evalApp("tg('tax:Annahmen')");
   assert.match(a.render(), /Kirchensteuer Prognose und Fuck-Off-Rechner/);
 });
 
 test('Steuer-Übersicht: Annahmen an einer Stelle, Hinweise zu Verlustverrechnung und Vorabpauschale', () => {
   const a = loadApp({ now: '2026-10-28T10:00:00Z', tz: 'Europe/Berlin' });
   a.h.setTab('tax');
+  a.evalApp("tg('tax:Annahmen')"); // klappt den standardmäßig geschlossenen Abschnitt auf
   const html = a.render();
-  assert.match(html, />Steuer<\/span>/);
+  assert.match(html, />Annahmen<\/span>/);
   assert.match(html, /Abgeltung \+ Soli/);
   assert.match(html, /Pauschbetrag/);
   assert.match(html, /Teilfreistellung Aktien-ETF \(fest\)/);

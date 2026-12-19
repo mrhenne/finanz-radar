@@ -19,10 +19,10 @@ function app(now, mo, extra = {}) {
 
 test('Net Worth (Home, Vermögen, Portfolio, Prognose) ist überall 11.500 €', () => {
   const a = app('2026-08-15T10:00:00Z', '2026-08');
-  a.h.setTab('home'); const home = first(a.render(), /<span>Net Worth<\/span>|<b>([^<]*)<\/b><span>Net Worth<\/span>/);
-  const homeVal = first(a.view(), /<b>([^<]*)<\/b><span>Net Worth<\/span>/);
-  a.h.setTab('assets'); const assets = first(a.render(), /<span class="mut">Net Worth<\/span><b>([^<]*)<\/b>/);
-  a.h.setTab('port'); const port = first(a.render(), /NET WORTH<\/text><text[^>]*>([^<]*)<\/text>/);
+  a.h.setTab('home'); const home = first(a.render(), /<span>Nettovermögen<\/span>|<b>([^<]*)<\/b><span>Nettovermögen<\/span>/);
+  const homeVal = first(a.view(), /<b>([^<]*)<\/b><span>Nettovermögen<\/span>/);
+  a.h.setTab('assets'); const assets = first(a.render(), /<div class="k big"><b>([^<]*)<\/b>/);
+  a.h.setTab('port'); const port = first(a.render(), /Netto<\/text><text[^>]*>([^<]*)<\/text>/);
   a.h.setTab('plan'); a.render();
   const plan = a.doc.getElementById('pr_s0').value;
   assert.equal(homeVal, '11.500 €', 'Home');
@@ -38,12 +38,12 @@ test('Sparquote 10 % im August: Home-Details, Monatsrückblick, Verlauf und Foku
   const homeDetails = first(a.render(), /<b>([^<]*)<\/b><span>Sparquote<\/span>/);
   const tile = first(a.view(), /<span>Sparquote<\/span><b><span class="n">([^<]*)<\/span><\/b>/);
   a.h.setTab('review');
-  const review = first(a.render(), /<b>([^<]*)<\/b><span>Sparquote · investiert<\/span>/);
-  const hist = txt(a.view()).match(/Aug\. 26 3\.000 € 1\.111 € 300 € (\S+)/);
+  const review = first(a.render(), /<b>([^<]*)<\/b><span>Sparquote<\/span>/);
+  const hist = txt(a.view()).match(/Aug\. 26 3\.000 € 1\.111 € 300 € (\S+ %)/);
   assert.equal(homeDetails, '10 %', 'Home-Details');
   assert.equal(tile, '10 %', 'Fokus-Kachel');
   assert.equal(review, '10 %', 'Monatsrückblick');
-  assert.equal(hist && hist[1], '10', 'Verlauf (6 Monate)');
+  assert.equal(hist && hist[1], '10 %', 'Verlauf (6 Monate)');
 });
 
 test('Sparquote bei Einnahmen 0 zeigt "–" in Home, Monatsrückblick und Jahresübersicht', () => {
@@ -52,7 +52,7 @@ test('Sparquote bei Einnahmen 0 zeigt "–" in Home, Monatsrückblick und Jahres
   a.h.setTab('home');
   const homeDetails = first(a.render(), /<b>([^<]*)<\/b><span>Sparquote<\/span>/);
   a.h.setTab('review');
-  const review = first(a.render(), /<b>([^<]*)<\/b><span>Sparquote · investiert<\/span>/);
+  const review = first(a.render(), /<b>([^<]*)<\/b><span>Sparquote<\/span>/);
   a.h.setTab('year');
   a.render();
   const yearSpar = first(a.view(), /<b>([^<]*)<\/b><span>Sparquote<\/span>/);
@@ -65,17 +65,17 @@ test('Monatssummen August: Einnahmen, Ausgaben und Cashflow gleich in Home, Mona
   const a = app('2026-08-15T10:00:00Z', '2026-08', { details: true });
   a.h.setTab('home');
   const h = a.render();
-  const home = [first(h, /<b class="pos">([^<]*)<\/b><span>Einnahmen<\/span>/), first(h, /<b class="neg">([^<]*)<\/b><span>Ausgaben<\/span>/), first(h, /<b>([^<]*)<\/b><span>Cashflow<\/span>/)];
+  const home = [first(h, /<b class="pos">([^<]*)<\/b><span>Einnahmen<\/span>/), first(h, /<b>([^<]*)<\/b><span>Ausgaben<\/span>/), first(h, /<b(?: class="")?>([^<]*)<\/b><span>Übrig<\/span>/)];
   a.h.setTab('review');
   const r = a.render();
-  const review = [first(r, /<b class="pos">([^<]*)<\/b><span>Einnahmen<\/span>/), first(r, /<b class="neg">([^<]*)<\/b><span>Ausgaben<\/span>/), first(r, /<b>([^<]*)<\/b><span>Cashflow<\/span>/)];
+  const review = [first(r, /<b class="pos">([^<]*)<\/b><span>Einnahmen<\/span>/), first(r, /<b>([^<]*)<\/b><span>Ausgaben<\/span>/), first(r, /<b(?: class="")?>([^<]*)<\/b><span>Übrig<\/span>/)];
   a.h.setTab('cash');
   const c = a.render();
-  const cash = [first(c, />Einnahmen ([^<]*)</), first(c, />Ausgaben ([^<]*)</)];
+  const cash = [first(c, /<b class="pos">([^<]*)<\/b><span>Einnahmen<\/span>/), first(c, /<b>([^<]*)<\/b><span>Ausgaben<\/span>/), first(c, /<b(?: class="")?>([^<]*)<\/b><span>Übrig<\/span>/)];
   a.h.setTab('year');
   const y = txt(a.render()).match(/Aug 3\.000 € 1\.111 € 300 € (\S+ €)/);
   assert.deepEqual(home, ['3.000 €', '1.111 €', '1.890 €']);
   assert.deepEqual(review, home, 'Monatsrückblick');
-  assert.deepEqual(cash, ['3.000 €', '1.111 €'], 'Cashflow-Ansicht');
+  assert.deepEqual(cash, home, 'Cashflow-Ansicht');
   assert.equal(y && y[1], '1.890 €', 'Jahresübersicht');
 });

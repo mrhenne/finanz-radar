@@ -39,5 +39,5 @@ test('leere Daten: Sparquote und Net Worth zeigen "–" bzw. "0 €", nie NaN', 
   const html = app.render();
   const spar = html.match(/<b>([^<]*)<\/b><span>Sparquote<\/span>/);
   assert.equal(spar && spar[1], '–');
-  assert.ok(html.includes('<b>0 €</b><span>Net Worth</span>'));
+  assert.ok(html.includes('<b>0 €</b><span>Nettovermögen</span>'));
 });

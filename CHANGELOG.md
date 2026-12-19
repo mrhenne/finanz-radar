@@ -2,6 +2,19 @@
 
 Änderungen der Endkontrolle von Finanz-Radar. Basis ist der Tag `backup-vor-endkontrolle-2026-10-26` (Commit `e4e1ff9`), Arbeitsbranch `endkontrolle-2026-10-26`. Nichts ist gepusht oder deployt. Die Entscheidungen für Henne stehen in `ENDKONTROLLE-BERICHT.md`, Abschnitt 5 und 10.5.
 
+## Premium-UI (19.12.2026, Branch `premium-ui`)
+
+Grundlage sind `PRODUCT.md`, `DESIGN.md` und zehn Vorbilder (Screenshots nur lokal in `docs/vorbilder/`). Rechenlogik und Datenformat sind unverändert.
+
+- Buchen: ein Eingabedialog auf jeder Seite (Plus-Knopf, am Rechner „Buchung eintragen“) ersetzt das Formular im Cashflow. „Jeden Monat“ legt die Vorlage gleich mit an.
+- Löschen, Kauf, Verkauf und Buchung lassen sich 8 Sekunden lang rückgängig machen.
+- Fehler stehen am betroffenen Feld statt in einer Meldung am Rand.
+- Formulare für Position, Schuld und Ziel öffnen sich erst auf Knopfdruck. Selten gebrauchte Abschnitte sind anfangs zu.
+- „Mehr“ ist nach Auswerten, Planen, Daten und Konto, App gruppiert. Am Rechner gibt es eine beschriftete Seitenleiste.
+- Eigene SVG-Icons statt Emoji und Schriftzeichen; Tippflächen mindestens 44 px.
+- Einzelne Buchungen zeigen Cent, Summen bleiben gerundet.
+- Vergleichsstände der Ansichten: `UPDATE_SNAPSHOTS=1 node --test tests/handler-aequivalenz.test.cjs`, danach den Diff prüfen.
+
 ## Umsetzung der offenen Vorschläge
 
 ### Teil A1: Synchronisierung und Kontowechsel (B-03, B-24, B-25)

@@ -62,15 +62,18 @@ test('Vorschau nächste drei Monate: Cash 5.000 € minus Ø variable Ausgaben (
   assert.ok(html.includes('3.115 €'), 'zweiter Vorschaumonat');
 });
 
-test('Feed: Kategorien nach Summe absteigend (Gehalt 3.000, Wohnen 900, Sparen 300, Lebensmittel 210,50)', () => {
+test('Feed: neuester Tag zuerst; Ausgaben nach Summe absteigend (Wohnen 900, Lebensmittel 210,50)', () => {
   const a = loadApp({ now: '2026-08-15T10:00:00Z', tz: 'Europe/Berlin', fixture: small() });
   a.h.setMo('2026-08');
   a.h.setTab('cash');
   const html = a.render();
-  const pos = c => html.indexOf('<span>' + c + '</span><span>');
-  const order = ['Gehalt', 'Wohnen', 'Sparen/Invest', 'Lebensmittel'].map(pos);
-  assert.ok(order.every(p => p > 0), 'alle Kategorien im Feed');
-  assert.deepEqual(order, [...order].sort((x, y) => x - y));
+  const feed = html.slice(html.indexOf('id="fdr"'), html.indexOf('data-pk="cash:Ausgaben"'));
+  const aus = html.slice(html.indexOf('data-pk="cash:Ausgaben"'), html.indexOf('data-pk="cash:Budgets"'));
+  for (const [teil, namen] of [[feed, ['Do., 20. August', 'Fr., 14. August', 'So., 2. August', 'Sa., 1. August']], [aus, ['</span>Wohnen', '</span>Lebensmittel']]]) {
+    const pos = namen.map(n => teil.indexOf(n));
+    assert.ok(pos.every(p => p > 0), 'alles vorhanden: ' + namen);
+    assert.deepEqual(pos, [...pos].sort((x, y) => x - y));
+  }
 });
 
 // --- 4.3 Monatsnavigation über Jahreswechsel und in die Zukunft ---
@@ -189,5 +192,5 @@ test('Meilenstein: bei 11.500 € Net Worth wird der höchste erreichte Schwelle
   state.debts = [];
   const a = loadApp({ now: '2026-10-26T10:00:00Z', tz: 'Europe/Berlin', fixture: state });
   a.ctx.__fr_ms.check();
-  assert.equal(a.el('toast').textContent, 'Meilenstein erreicht: 10.000 €');
+  assert.equal(a.el('toast').children.map(c => c.textContent).join(' '), 'Meilenstein erreicht: 10.000 €');
 });

@@ -55,6 +55,7 @@ test('alte Schulden ohne Zins und Rate: keine Zusatzzeilen', () => {
 test('Eingabe: Zins und Rate werden übernommen, Ansicht zeigt die Laufzeit', () => {
   const app = loadApp({ now: NOW, tz: 'Europe/Berlin', fixture: small });
   schuldenAnsicht(app);
+  app.evalApp("formAuf('debt')");
   app.el('dn').value = 'Neuer Kredit';
   app.el('da').value = '10000';
   app.el('dz').value = '5';
@@ -70,6 +71,7 @@ test('Eingabe: Zins und Rate werden übernommen, Ansicht zeigt die Laufzeit', ()
 test('Eingabe: leere Zins- und Rate-Felder fehlen im Datensatz', () => {
   const app = loadApp({ now: NOW, tz: 'Europe/Berlin', fixture: small });
   schuldenAnsicht(app);
+  app.evalApp("formAuf('debt')");
   app.el('dn').value = 'Ohne Zins';
   app.el('da').value = '500';
   app.el('dz').value = '';
@@ -84,6 +86,7 @@ test('Eingabe: leere Zins- und Rate-Felder fehlen im Datensatz', () => {
 test('Eingabe: ungültige Zahl wird mit deutscher Meldung abgewiesen, nichts gespeichert', () => {
   const app = loadApp({ now: NOW, tz: 'Europe/Berlin', fixture: small });
   schuldenAnsicht(app);
+  app.evalApp("formAuf('debt')");
   const vorher = app.h.S().debts.length;
   const fall = [['150', '', 'Zins bitte als Zahl von 0 bis 100 eingeben (% p. a.).'], ['5', '-3', 'Rate bitte als Zahl ab 0 eingeben (Euro je Monat).'], ['abc', '', 'Zins bitte als Zahl von 0 bis 100 eingeben (% p. a.).']];
   for (const [z, r, msg] of fall) {
@@ -100,6 +103,7 @@ test('Eingabe: ungültige Zahl wird mit deutscher Meldung abgewiesen, nichts ges
 test('Eingabe: Komma als Dezimaltrenner wird akzeptiert', () => {
   const app = loadApp({ now: NOW, tz: 'Europe/Berlin', fixture: small });
   schuldenAnsicht(app);
+  app.evalApp("formAuf('debt')");
   app.el('dn').value = 'Komma';
   app.el('da').value = '1000';
   app.el('dz').value = '4,5';
@@ -142,7 +146,8 @@ test('Bearbeiten: Zins und Rate setzen, leer lassen entfernt die Felder, ungült
 test('Eingabefelder der Schulden haben Namen (label for oder aria-label), Textfeld mit Dezimaltastatur', () => {
   const app = loadApp({ now: NOW, tz: 'Europe/Berlin', fixture: small });
   app.h.setTab('assets');
-  const h = app.render();
+  app.evalApp("formAuf('debt')");
+  const h = app.view();
   for (const id of ['dz', 'dr']) {
     assert.match(h, new RegExp('<label for="' + id + '">'), 'Beschriftung ' + id);
     assert.match(h, new RegExp('<input id="' + id + '" aria-label="[^"]+" type="text" inputmode="decimal"'), 'Feld ' + id);

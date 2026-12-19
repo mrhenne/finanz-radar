@@ -31,22 +31,22 @@ test('Jahreswechsel: 1. Januar 00:30 Ortszeit gehört zum neuen Jahr', () => {
   assert.ok(app.h.S().hist.some(x => x.m === '2027-01'));
 });
 
+// Vorbelegtes Datum im Kaufformular (gleiche Quelle wie die Schnellerfassung: Ortsdatum)
+const mitCoin = () => ({ ...emptyState(), as: [{ id: 'k1', n: 'Coin', k: 'crypto', q: 2, p: 100, c: 100, l: [{ d: '2025-01-01', q: 2, p: 50, f: 0 }] }] });
+
 test('Winterzeit (Umstellung am 25.10.2026): am 26.10. 00:30 CET ist das Buchungsdatum der 26.10., nicht der 25.10.', () => {
-  const app = loadApp({ ...BERLIN, now: '2026-10-25T23:30:00Z', fixture: emptyState() });
-  app.h.setMo('2026-10');
-  app.h.setTab('cash');
-  app.render();
-  // Standard-Buchungsdatum im Cashflow-Formular (heutiges Datum, wenn der Monat der aktuelle ist)
-  const m = app.view().match(/id="td"[^>]*value="([^"]*)"/);
+  const app = loadApp({ ...BERLIN, now: '2026-10-25T23:30:00Z', fixture: mitCoin() });
+  app.h.setTab('assets');
+  app.h.setTrd({ id: 'k1', m: 'b' });
+  const m = app.render().match(/id="td2"[^>]*value="([^"]*)"/);
   assert.equal(m && m[1], '2026-10-26');
 });
 
 test('Sommerzeit-Umstellung (29.03.2026, 00:30 CET): Buchungsdatum ist der 29.03.', () => {
-  const app = loadApp({ ...BERLIN, now: '2026-03-28T23:30:00Z', fixture: emptyState() });
-  app.h.setMo('2026-03');
-  app.h.setTab('cash');
-  app.render();
-  const m = app.view().match(/id="td"[^>]*value="([^"]*)"/);
+  const app = loadApp({ ...BERLIN, now: '2026-03-28T23:30:00Z', fixture: mitCoin() });
+  app.h.setTab('assets');
+  app.h.setTrd({ id: 'k1', m: 'b' });
+  const m = app.render().match(/id="td2"[^>]*value="([^"]*)"/);
   assert.equal(m && m[1], '2026-03-29');
 });
 

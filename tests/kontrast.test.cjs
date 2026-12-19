@@ -71,11 +71,10 @@ for (const [name, t] of Object.entries(THEMES)) {
 }
 
 test('Akzentfarbe ist als Text nicht mehr verwendet, nur als Fläche/Rahmen', () => {
-  // .btn: Ghost (Hintergrund --tint, Text --text); .btn.primary: Hintergrund --accent (Textfarbe --on-accent); .badge, .qfab: Hintergrund ist --orb (Weiß-Text)
+  // .btn: Ghost (Hintergrund --tint, Text --text); .btn.primary: Hintergrund --accent (Textfarbe --on-accent); .qfab wie .btn.primary
   assert.match(css, /\.btn\{[^}]*background:var\(--tint\)[^}]*color:var\(--text\)/);
   assert.match(css, /\.btn\.primary\{[^}]*background:var\(--accent\)/);
-  assert.match(css, /\.badge\{background:var\(--orb\)/);
-  assert.match(css, /\.qfab\{[^}]*background:var\(--orb\)/);
+  assert.match(css, /\.qfab\{[^}]*background:var\(--accent\);color:var\(--on-accent\)/);
 });
 
 test('Ausnahmen sind dokumentiert und real (Wert liegt unter 3:1)', () => {

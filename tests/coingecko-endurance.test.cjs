@@ -76,7 +76,7 @@ test('Neuzeichnen: nicht während ein Eingabefeld Fokus hat, danach genau einmal
 
 test('Suche im Modus „Nur aktueller Wert“ (Neuanlage): setzt nur die cg-ID, der Gesamtwert bleibt', () => {
   const a = app([]);
-  a.h.setTab('assets'); a.render();
+  a.h.setTab('assets'); a.evalApp("formAuf('as')");
   a.doc.getElementById('am').value = 'e';
   a.evalApp("setAm('e')");
   a.doc.getElementById('an').value = 'Bitcoin';
@@ -112,7 +112,7 @@ test('Zuordnung ohne cg-ID: nur eindeutige Treffer; sonst Hinweis in der Zeile',
   assert.equal(a.h.S().as[1].p, 3000, 'Ethereum über den exakten Namen zugeordnet');
   assert.equal(a.h.S().as[0].p, 5, 'Nischencoin ohne Treffer: Kurs unverändert');
   a.h.setTab('assets');
-  assert.match(a.render(), /Keine CoinGecko-Zuordnung – tippe ✎ und wähle den Coin/);
+  assert.match(a.render(), /Kein Live-Kurs\. Wähl beim Bearbeiten den passenden Coin/);
   a.h.setLIVE({ ts: 1, err: '', list: [
     { id: 'a1', name: 'Alpha', symbol: 'xx', current_price: 1, sparkline_in_7d: { price: [] } },
     { id: 'a2', name: 'Beta', symbol: 'xx', current_price: 2, sparkline_in_7d: { price: [] } },

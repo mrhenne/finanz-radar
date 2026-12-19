@@ -4,23 +4,23 @@
 (function () {
   'use strict';
   const W = window, $ = id => document.getElementById(id);
-  const css = '.lk{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}.dots{display:flex;gap:12px}.dots i{width:14px;height:14px;border:1px solid var(--or);border-radius:50%}.dots i.f{background:var(--or)}.pad{display:grid;grid-template-columns:repeat(3,76px);gap:10px}.pad button{height:56px;font:inherit;font-size:20px;background:var(--p);border:1px solid var(--ln);color:var(--ink);border-radius:0}.pad button:active{background:var(--orl)}.mini{width:90px!important;padding:4px 6px!important;font-size:16px!important}';
+  const css = '.lk{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}.dots{display:flex;gap:12px}.dots i{width:14px;height:14px;border:1px solid var(--or);border-radius:50%}.dots i.f{background:var(--or)}.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}.pad button{height:72px;font:inherit;font-size:20px;background:var(--p);border:1px solid var(--ln);color:var(--ink);border-radius:999px}.pad button:active{background:var(--orl)}.mini{width:90px!important;padding:4px 6px!important;font-size:16px!important}';
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
   const num = s => { s = String(s == null ? '' : s).replace(/[^\d,.\-+]/g, ''); if (s.includes(',') && s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); return parseFloat(s); };
   const monthNow = () => ymOf();
   const card = (t, h) => P('[' + t + ']', h);
-  const button = (k, label) => '<button class="btn o" style="text-align:left" ' + act('goTab',[k]) + '>' + label + '</button>';
 
   TABS.find(t => t[0] === 'fire')[1] = 'Fuck Off';
   TT.fire = 'Fuck Off';
   ['review', 'rebal', 'csv', 'sec'].forEach(k => { if (!SUB.includes(k)) SUB.push(k); });
-  Object.assign(TT, { review: 'Rückblick', rebal: 'Rebalancing', csv: 'CSV-Import', sec: 'Sicherheit' });
-  V.more = () => card('Module', [
-    ['review','Monatsrückblick'], ['year','Jahresübersicht'], ['port','Portfolio & Risiko'],
-    ['rebal','Rebalancing'], ['crypto','Krypto'], ['goals','Ziele & Sparrate'],
-    ['tax','Steuer-Übersicht'], ['csv','CSV-Import'], ['sec','Sicherheit & PIN'],
-    ['acct','Konto & Synchronisierung'], ['data','Daten & Backup']
-  ].map(x => button(x[0], x[1])).join(''));
+  Object.assign(TT, { review: 'Rückblick', rebal: 'Rebalancing', csv: 'Kontoauszug importieren', sec: 'PIN und Datenschutz' });
+  /* Menü „Mehr“: nach Aufgabe gruppiert. Neue Ansicht = eine Zeile hier plus SUB und TT. */
+  const MENUE = [
+    ['Auswerten', [['review','Monatsrückblick','rueckblick'],['year','Jahresübersicht','kalender'],['port','Portfolio und Risiko','kreis'],['rebal','Rebalancing','waage'],['crypto','Krypto','coin'],['tax','Steuer','beleg']]],
+    ['Planen', [['goals','Sparziele','ziel'],['passive','Passives Einkommen','tropfen'],['job','Teilzeit und Sabbatical','koffer']]],
+    ['Daten und Konto', [['csv','Kontoauszug importieren','datei'],['data','Daten sichern','hoch'],['acct','Konto und Synchronisierung','person'],['sec','PIN und Datenschutz','schloss']]]
+  ];
+  V.more = () => MENUE.map(([t, l]) => card('Menü · ' + t, '<div class="mn">' + l.map(([k, n, i]) => '<button type="button" ' + act('goTab',[k]) + '>' + ic(i) + '<span>' + n + '</span>' + ic('rechts') + '</button>').join('') + '</div>')).join('');
 
   /* Fuck-Off-Level und Runway */
   const liquid = () => S.as.filter(a => ['cash','etf','aktie','crypto','gold'].includes(a.k)).reduce((s,a) => s + val(a), 0);
@@ -33,30 +33,31 @@
     const levels = [['Stufe 1 · 3 Monate Puffer', 3*f], ['Stufe 2 · 1 Jahr Freiheit', 12*f], ['Stufe 3 · 5 Jahre Freiheit', 60*f], ['Stufe 4 · Fuck-Off-Zahl', target], [customName, customTarget]];
     const have = i => i < 3 ? liquid() : net;
     const done = levels.map((x,i) => x[1] > 0 && have(i) >= x[1]), current = done.indexOf(false);
-    let html = '<div class="k big"><b>' + r.toFixed(1).replace('.', ',') + ' Monate</b><span>Runway bei Fixkosten von ' + eur(f) + ' / Monat</span></div>';
+    let html = '<div class="k big"><b>' + r.toFixed(1).replace('.', ',') + ' Monate</b><span>hält dein Geld bei ' + eur(f) + ' Fixkosten im Monat</span></div>';
     html += levels.map((x,i) => {
       const p = x[1] > 0 ? Math.min(100, have(i) / x[1] * 100) : 0;
       const y = (i === current && x[1] > 0) ? simYears(have(i), avg().s, S.f.r, x[1]) : null;
-      return '<div class="li" style="display:block"><div style="display:flex;justify-content:space-between"><span>' + (done[i]?'✓':i===current?'▶':'○') + ' ' + esc(x[0]) + '</span><b>' + eur(x[1]) + '</b></div><div class="bar"><i style="width:' + p + '%"></i></div><div class="mut">' + (done[i]?'erreicht':pct(p) + ' · noch ' + eur(Math.max(0,x[1]-have(i))) + (y != null ? ' · ca. ' + y.toFixed(1).replace('.', ',') + ' Jahre' : '')) + '</div></div>';
+      return '<div class="li" style="display:block"><div style="display:flex;justify-content:space-between"><span>' + ic(done[i]?'haken':i===current?'rechts':'offen') + ' ' + esc(x[0]) + '</span><b>' + eur(x[1]) + '</b></div><div class="bar"><i style="width:' + p + '%"></i></div><div class="mut">' + (done[i]?'erreicht':pct(p) + ' · noch ' + eur(Math.max(0,x[1]-have(i))) + (y != null ? ' · ca. ' + y.toFixed(1).replace('.', ',') + ' Jahre' : '')) + '</div></div>';
     }).join('');
     html += runway5Edit
-      ? '<div class="hatch"></div><label>Stufe 5 · Bezeichnung</label><input aria-label="Stufe 5 Bezeichnung" id="r5n" value="' + esc(customName) + '" maxlength="80"><label>Stufe 5 · Zielbetrag € (Standard: 10 Jahre Fixkosten)</label><input aria-label="Stufe 5 Zielbetrag in Euro" id="r5t" type="number" inputmode="decimal" value="' + customTarget + '"><button class="btn primary" ' + act('saveRunway5') + '>Stufe 5 speichern</button><button class="btn o" ' + act('cancelRunway5') + '>Abbrechen</button>'
-      : '<div class="hatch"></div><button class="btn o" ' + act('editRunway5') + '>✎ Stufe 5 bearbeiten</button>';
-    return card('Runway · Fuck-Off-Level', html + '<div class="note">Runway ist eine grobe Orientierung: liquide Mittel geteilt durch monatliche Fixkosten. ETF, Aktien, Gold und Krypto können im Verkaufszeitpunkt stark schwanken. Stufen 1 bis 3 vergleichen liquide Mittel, Stufe 4 und 5 den Net Worth.</div>');
+      ? '<div class="fb"><label for="r5n">Name der Stufe 5</label><input aria-label="Stufe 5 Bezeichnung" id="r5n" value="' + esc(customName) + '" maxlength="80"><label for="r5t">Zielbetrag € (Standard: 10 Jahre Fixkosten)</label><input aria-label="Stufe 5 Zielbetrag in Euro" id="r5t" type="number" inputmode="decimal" value="' + customTarget + '"><div class="row"><button class="btn o" ' + act('cancelRunway5') + '>Abbrechen</button><button class="btn primary" ' + act('saveRunway5') + '>Stufe 5 speichern</button></div></div>'
+      : '<button class="btn o" ' + act('editRunway5') + '>Stufe 5 ändern</button>';
+    return card('Runway · Deine Stufen', html + mehr('So wird gerechnet','Verfügbares Geld geteilt durch deine monatlichen Fixkosten. ETF, Aktien, Gold und Krypto zählen mit, können beim Verkauf aber stark schwanken. Stufe 1 bis 3 vergleichen das verfügbare Geld, Stufe 4 und 5 dein Nettovermögen.'));
   }
   W.editRunway5 = function () { runway5Edit = true; render(); };
   W.cancelRunway5 = function () { runway5Edit = false; render(); };
   W.saveRunway5 = function () {
     const name = String($('r5n').value || '').trim().slice(0,80);
     const target = num($('r5t').value);
-    if (!name || !Number.isFinite(target) || target <= 0) { alert('Bitte eine Bezeichnung und einen Zielbetrag größer als 0 eingeben.'); return; }
+    if (!name) return feldFehler('r5n','Gib der Stufe einen Namen.');
+    if (!Number.isFinite(target) || target <= 0) return feldFehler('r5t','Trag einen Zielbetrag größer als 0 ein.');
     S.f = { ...S.f, runway5Name: name, runway5Target: target };
     runway5Edit = false;
     save(); render();
   };
   const oldFire = V.fire, oldHome = V.home;
-  V.fire = () => levelsHTML() + oldFire().replace('>Zielzahl</span>', '>Fuck-Off-Zahl</span>').replace('FIRE-Zahl', 'Fuck-Off-Zahl');
-  V.home = () => oldHome() + card('Runway · Freiheit', '<div class="k"><b>' + runway().toFixed(1).replace('.', ',') + ' Monate</b><span>so lange reichen liquide Mittel bei heutigen Fixkosten</span></div><div class="bar"><i style="width:' + Math.min(100, runway()/12*100) + '%"></i></div><div class="mut">Orientierungsmarke: 12 Monate · Details im Tab „Fuck Off“</div>');
+  V.fire = () => oldFire() + levelsHTML();
+  V.home = () => oldHome() + card('Runway · So lange reicht dein Geld', '<div class="k"><b>' + runway().toFixed(1).replace('.', ',') + ' Monate</b><span>bei heutigen Fixkosten</span></div><div class="bar"><i style="width:' + Math.min(100, runway()/12*100) + '%"></i></div><div class="mut">Ziel: 12 Monate</div>');
 
   /* Wiederkehrende Buchungen: idempotent pro Monat */
   function autoRecurring() {
@@ -81,19 +82,19 @@
     const rate=inc?invSum(now)/inc*100:null, prate=pinc?invSum(before)/pinc*100:null, cats={};
     now.filter(x => !IN.includes(x.c) && x.c !== 'Sparen/Invest').forEach(x => cats[x.c]=(cats[x.c]||0)+x.a);
     const top=Object.entries(cats).sort((a,b)=>b[1]-a[1])[0], big=now.filter(x=>!IN.includes(x.c) && x.c!=='Sparen/Invest').sort((a,b)=>b.a-a.a)[0];
-    const compare = (a,b,lowerBad) => { const d=a-b, good=lowerBad?d<=0:d>=0; return '<small class="' + (good?'pos':'neg') + '">' + (d>=0?'+':'') + eur(d) + ' zum Vormonat</small>'; };
+    const compare = (a,b,lowerBad) => { const d=a-b, good=lowerBad?d<=0:d>=0; return '<small class="dl ' + (d?(good?'pos':'neg'):'mut') + '">' + (d>=0?'+':'') + eur(d) + ' zum Vormonat</small>'; };
     const highlights=[];
     if (top) highlights.push('Größter Ausgabenposten: <b>' + esc(top[0]) + '</b> mit ' + eur(top[1]));
     if (big) highlights.push('Größte Einzelausgabe: <b>' + esc(big.n || big.c) + '</b> ' + eur(big.a));
     const saved=now.filter(x=>x.c==='Sparen/Invest').reduce((s,x)=>s+x.a,0);
     if (saved) highlights.push('Investiert/gespart: <b>' + eur(saved) + '</b>');
     const currentHist=histPick(mo), prevHist=histPick(pm);
-    if (currentHist && prevHist) highlights.push('Net Worth Veränderung: <b>' + eur(currentHist.nw-prevHist.nw) + '</b>');
+    if (currentHist && prevHist) highlights.push('Nettovermögen verändert um: <b>' + eur(currentHist.nw-prevHist.nw) + '</b>');
     const breaches=Object.keys(S.bud||{}).filter(c => S.bud[c]>0 && (cats[c]||0)>S.bud[c]);
     if (breaches.length) highlights.push('Budget überschritten: <b class="neg">' + breaches.map(esc).join(', ') + '</b>');
     const verdict=!inc?'Noch keine Einnahmen in diesem Monat gebucht.':inc-out<0?'Mehr ausgegeben als eingenommen.':rate>=30?'Starker Monat: mehr als 30 % Sparquote.':rate>=15?'Solider Monat.':rate>0?'Wenig investiert.':'Diesen Monat nichts investiert.';
     const cmpP=(a,b)=>{const d=a-b;return '<small class="'+(d>=0?'pos':'neg')+'">'+(d>=0?'+':'')+d.toLocaleString('de-DE',{maximumFractionDigits:1})+' %-Pkt. zum Vormonat</small>';};
-    return bk() + card('Zeitraum',moNav()) + card('Monatsrückblick','<div class="k"><b>' + verdict + '</b></div><div class="g2"><div class="k"><b class="pos">' + eur(inc) + '</b><span>Einnahmen</span>' + compare(inc,pinc,false) + '</div><div class="k"><b class="neg">' + eur(out) + '</b><span>Ausgaben</span>' + compare(out,pout,true) + '</div><div class="k"><b>' + eur(inc-out) + '</b><span>Cashflow</span>' + compare(inc-out,pinc-pout,false) + '</div><div class="k"><b>' + (rate==null?'–':pct(rate)) + '</b><span>Sparquote · investiert</span>' + (rate!=null&&prate!=null?cmpP(rate,prate):'') + '</div></div>') + (highlights.length ? card('Highlights',highlights.map(h=>'<div class="li"><span>' + h + '</span></div>').join('')) : '');
+    return bk() + card('Monatsrückblick',moNav() + '<p class="urteil">' + verdict + '</p><div class="g2"><div class="k"><b class="pos">' + eur(inc) + '</b><span>Einnahmen</span>' + compare(inc,pinc,false) + '</div><div class="k"><b>' + eur(out) + '</b><span>Ausgaben</span>' + compare(out,pout,true) + '</div><div class="k"><b>' + eur(inc-out) + '</b><span>Übrig</span>' + compare(inc-out,pinc-pout,false) + '</div><div class="k"><b>' + (rate==null?'–':pct(rate)) + '</b><span>Sparquote</span>' + (rate!=null&&prate!=null?cmpP(rate,prate):'') + '</div></div>') + (highlights.length ? card('Auffällig',highlights.map(h=>'<div class="li"><span>' + h + '</span></div>').join('')) : '');
   };
 
   /* Budgets und Rebalancing */
@@ -102,16 +103,20 @@
   W.setBud = (c,v) => { budgets()[c] = Math.max(0,num(v)||0); save(); render(); };
   W.setAl = (k,v) => { allocation()[k] = Math.max(0,num(v)||0); save(); render(); };
   const oldCash = V.cash;
-  V.cash = () => oldCash() + card('Budgets · Monatslimits', OUT.filter(c => c !== 'Sparen/Invest').map(c => {
+  const budRow = c => {
     const spent=mt().filter(x=>x.c===c).reduce((s,x)=>s+x.a,0), limit=budgets()[c]||0, p=limit?spent/limit*100:0;
-    return '<div class="li" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>' + c + '</span><span class="' + (p>100?'neg p':p>85?'neg':'') + '">' + eur(spent) + ' / <input class="mini" aria-label="Monatsbudget in Euro" type="number" inputmode="decimal" value="' + (limit||'') + '" placeholder="Limit" ' + act('setBud',[c,'$value'],'change') + '></span></div>' + (limit ? '<div class="bar"><i style="width:' + Math.min(100,p) + '%;' + (p>85?'background:#ff4d6d':'') + '"></i></div><div class="' + (p>100?'neg p':'mut') + '">' + (p>100?'Über Limit um '+eur(spent-limit):pct(p)+' genutzt · noch '+eur(limit-spent)) + '</div>' : '') + '</div>';
-  }).join(''));
+    return '<div class="li bud"><span>' + c + '<small class="' + (p>100?'neg':'') + '">' + (limit ? (p>100 ? eur(spent-limit)+' über dem Limit' : 'noch '+eur(limit-spent)) : eur(spent)+' ausgegeben') + '</small></span><input class="mini" aria-label="Monatslimit ' + c + ' in Euro" type="number" inputmode="decimal" value="' + (limit||'') + '" placeholder="Limit €" ' + act('setBud',[c,'$value'],'change') + '>' + (limit ? '<div class="bar' + (p>100?' rot':'') + '"><i style="width:' + Math.min(100,p) + '%"></i></div>' : '') + '</div>';
+  };
+  V.cash = () => {
+    const all=OUT.filter(c => c !== 'Sparen/Invest'), mit=all.filter(c=>budgets()[c]>0), ohne=all.filter(c=>!(budgets()[c]>0));
+    return oldCash() + card('Budgets · Monatslimits', mit.map(budRow).join('') + (ohne.length ? '<details class="mehr"><summary>' + (mit.length?'Weiteres Limit setzen':'Limit setzen') + '</summary>' + ohne.map(budRow).join('') + '</details>' : ''));
+  };
   V.rebal = () => {
     const t=allocation(), total=nw(), keys=Object.keys(KIND), sum=keys.reduce((s,k)=>s+(+t[k]||0),0), gaps=[];
     const rows=keys.map(k => {
       const actual=byK(k), target=+t[k]||0, delta=total*target/100-actual, weight=total?actual/total*100:0;
       if (delta>total*.02) gaps.push([k,delta]);
-      return '<div class="li" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><span aria-hidden="true" style="color:' + COL[k] + '">■</span> ' + KIND[k] + '</span><span>Ist ' + pct(weight) + ' · Ziel <input class="mini" aria-label="Zielanteil in Prozent" style="width:64px!important" type="number" inputmode="decimal" value="' + (t[k]!=null?t[k]:'') + '" placeholder="0" ' + act('setAl',[k,'$value'],'change') + '> %</span></div>' + ((target||actual) ? '<div class="' + (Math.abs(delta)<total*.02?'pos':'neg') + '">' + (Math.abs(delta)<total*.02?'im Zielbereich':(delta>0?'zukaufen ':'abbauen ')+eur(Math.abs(delta))) + '</div>' : '') + '</div>';
+      return '<div class="li" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span><span class="pkt" aria-hidden="true" style="color:' + COL[k] + '"></span>' + KIND[k] + '</span><span style="white-space:nowrap;margin-left:auto">Ist ' + pct(weight) + ' · Ziel <input class="mini" aria-label="Zielanteil in Prozent" style="width:64px!important" type="number" inputmode="decimal" value="' + (t[k]!=null?t[k]:'') + '" placeholder="0" ' + act('setAl',[k,'$value'],'change') + '> %</span></div>' + ((sum>0&&(target||actual)) ? '<div class="mut ' + (Math.abs(delta)<total*.02?'pos':'neg') + '">' + (Math.abs(delta)<total*.02?'im Zielbereich':(delta>0?'zukaufen ':'abbauen ')+eur(Math.abs(delta))) + '</div>' : '') + '</div>';
     }).join('');
     const sr=avg().s, gapTotal=gaps.reduce((s,x)=>s+x[1],0);
     return bk() + card('Rebalancing · Ziel-Aufteilung','<div class="mut">Summe der Ziele: <b class="' + (Math.abs(sum-100)<.01?'pos':'neg') + '">' + pct(sum) + '</b> (soll 100 %)</div>' + rows + '<div class="note">Zielwerte sind Planungswerte, keine automatische Handelsanweisung. Verkäufe können Steuern auslösen.</div>') + (gaps.length && sr>0 && gapTotal>0 ? card('Sparrate verteilen','<div class="mut">Ø Sparleistung ' + eur(sr) + ' / Monat</div>' + gaps.map(x=>'<div class="li"><span>' + KIND[x[0]] + '</span><b>' + eur(sr*x[1]/gapTotal) + '</b></div>').join('')) : '');
@@ -145,7 +150,7 @@
     if (!el) { el=document.createElement('div'); el.id='lk'; el.className='lk'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','App gesperrt'); document.body.appendChild(el); document.querySelectorAll('.wrap,.tabs').forEach(x=>x.inert=true); setTimeout(()=>{const k=el.querySelector('.pad button'); if(k) k.focus();},0); }
     const config=pinConfig(), wait=Date.now()<(config.u||0), secs=Math.ceil(((config.u||0)-Date.now())/1000);
     clearTimeout(pinTm); if (wait) pinTm=setTimeout(lockUI,1000);
-    el.innerHTML='<div style="font-size:12px;letter-spacing:.14em;color:var(--mut)">FINANZ/<b style="color:var(--ink)">GESPERRT</b></div><div class="dots">' + Array.from({length:config.n},(_,i)=>'<i class="' + (i<buffer.length?'f':'') + '"></i>').join('') + '</div><div class="mut">' + (wait?'Zu viele Versuche: bitte '+secs+' Sekunden warten':'PIN eingeben') + '</div><div class="pad">' + [1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':'<button'+(k==='⌫'?' aria-label="Letzte Ziffer löschen"':'')+' ' + act('pinKey',[String(k)]) + '>'+k+'</button>').join('') + '</div>';
+    el.innerHTML='<h1>Finanz-Radar ist gesperrt</h1><div class="dots">' + Array.from({length:config.n},(_,i)=>'<i class="' + (i<buffer.length?'f':'') + '"></i>').join('') + '</div><div class="mut" role="status">' + (wait?'Zu viele Versuche: bitte '+secs+' Sekunden warten':(config.f?'PIN stimmt nicht. Versuch es noch einmal.':'PIN eingeben')) + '</div><div class="pad">' + [1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':'<button'+(k==='⌫'?' aria-label="Letzte Ziffer löschen"':'')+' ' + act('pinKey',[String(k)]) + '>'+(k==='⌫'?ic('loeschen'):k)+'</button>').join('') + '</div>';
   }
   W.pinKey = async key => {
     const config=pinConfig(); if(!config){locked=false;return lockUI();}
@@ -175,7 +180,7 @@
   });
   V.sec = () => {
     const p=pinConfig();
-    return bk()+card('Sicherheit · PIN','<div class="' + (p?'pos':'mut') + '">' + (p?'PIN ist aktiv ('+p.n+' Stellen)':'Keine PIN gesetzt') + '</div><label>Neue PIN (4 bis 6 Ziffern)</label><input aria-label="Neue PIN" id="pn1" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><label>PIN wiederholen</label><input aria-label="PIN wiederholen" id="pn2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><label>Automatisch sperren nach</label><select aria-label="Automatisch sperren nach" id="lm">' + [[0,'sofort beim Verlassen'],[1,'1 Minute'],[5,'5 Minuten'],[15,'15 Minuten']].map(x=>'<option value="'+x[0]+'" '+(p&&p.m===x[0]?'selected':'')+'>'+x[1]+'</option>').join('') + '</select><button class="btn primary" ' + act('setPin') + '>PIN speichern</button>' + (p?'<button class="btn o" ' + act('lockNow') + '>Jetzt sperren</button><button class="btn o danger" ' + act('rmPin') + '>PIN entfernen</button>':'') + '<div class="note">' + esc(pinMessage) + ' Die PIN gilt pro Gerät und wird nicht in die Cloud übertragen. Sie schützt vor neugierigen Blicken, ersetzt aber keine Verschlüsselung der Daten.</div>');
+    return bk()+card('Sicherheit · PIN','<div class="' + (p?'pos':'mut') + '">' + (p?'PIN ist aktiv ('+p.n+' Stellen)':'Noch keine PIN') + '</div><label for="pn1">Neue PIN (4 bis 6 Ziffern)</label><input aria-label="Neue PIN" id="pn1" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><label for="pn2">PIN wiederholen</label><input aria-label="PIN wiederholen" id="pn2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><label>Automatisch sperren nach</label><select aria-label="Automatisch sperren nach" id="lm">' + [[0,'sofort beim Verlassen'],[1,'1 Minute'],[5,'5 Minuten'],[15,'15 Minuten']].map(x=>'<option value="'+x[0]+'" '+(p&&p.m===x[0]?'selected':'')+'>'+x[1]+'</option>').join('') + '</select><button class="btn primary" ' + act('setPin') + '>PIN speichern</button>' + (p?'<button class="btn o" ' + act('lockNow') + '>Jetzt sperren</button><button class="btn o danger" ' + act('rmPin') + '>PIN entfernen</button>':'') + (pinMessage?'<p class="mut" role="status">' + esc(pinMessage) + '</p>':'') + '<div class="note">Die PIN gilt nur auf diesem Gerät. Sie schützt vor neugierigen Blicken, verschlüsselt deine Daten aber nicht.</div>');
   };
 /* ---------- 7. Fuck-Off-Rechner: Ansparen bis zur Zahl, dann Entnahme (Szenarien, Steuer) ---------- */
 let fxEdit=false,lastT=tab;
@@ -193,27 +198,20 @@ const fm=v=>isFinite(v)?v.toLocaleString('de-DE',{maximumFractionDigits:1}):'–
 function fxHTML(){const P=fxP(),sp=2,N=fxSim(P.r,P),Pe=fxSim(P.r-sp,P),O=fxSim(P.r+sp,P),y0=new Date().getFullYear(),T=Math.ceil(Math.max(N.ya,Pe.ya,O.ya))+P.wy,yrsW=N.dep||P.wy,real=v=>v/Math.pow(1+P.inf/100,N.ya),mx=maxW(P),rate=N.vs?P.wm*12/N.vs*100:0;
 const rows=[];for(let t=0;t<=T;t++)rows.push(['Jahr '+t+' · '+(y0+t),atY(N.rows,t),atY(Pe.rows,t),atY(O.rows,t)]);
 const kp=(b,l,c)=>`<div class="k"><b class="${c||''}">${b}</b><span>${l}</span></div>`;
-const edit=fxEdit?`<div class="row"><div><label>Ausgaben/Mon. €</label><input id="fe" type="number" inputmode="decimal" aria-label="Ausgaben pro Monat in Euro" value="${S.f.exp}" placeholder="${Math.round(ausgabenBasis().wert)}"></div><div><label>Entnahme % (Zielzahl)</label><input id="fw" type="number" step="0.1" aria-label="Entnahme in Prozent (Zielzahl)" value="${S.f.wr}"></div></div><div class="row"><div><label>Entnahme/Monat €</label><input id="fm" type="number" inputmode="decimal" aria-label="Entnahme pro Monat in Euro" value="${S.f.wm||''}" placeholder="${Math.round(P.wm)}"></div><div><label>Dauer (Jahre)</label><input id="fy" type="number" aria-label="Dauer in Jahren" value="${P.wy}"></div></div><div class="row"><div><label>Rendite % p.a.</label><input id="fr" type="number" step="0.1" aria-label="Rendite in Prozent pro Jahr" value="${S.f.r}"></div><div><label>Inflation %</label><input id="fi" type="number" step="0.1" aria-label="Inflation in Prozent" value="${P.inf}"></div></div><label>Fuck-Off-Zahl € (leer = automatisch)</label><input id="ftarget" type="number" inputmode="decimal" aria-label="Fuck-Off-Zahl in Euro" value="${S.f.fireTarget||''}" placeholder="${Math.round(ausgabenBasis().wert*12/(wrOf()/100))}"><label class="mut" style="display:flex;gap:8px;align-items:center;text-transform:none"><input type="checkbox" aria-label="Entnahme steigt mit Inflation" id="fx_wi" style="width:auto" ${P.wi?'checked':''}> Entnahme steigt mit Inflation</label><label>Teilfreistellung (wie in der Prognose)</label><div class="chips" role="group" aria-label="Teilfreistellung">${[[30,'Aktien-ETF 30 %'],[15,'Misch 15 %'],[0,'Keine 0 %']].map(([v,l])=>`<button class="chip${P.tf===v?' on':''}" aria-pressed="${P.tf===v}" style="min-height:44px" ${act('setTf',[v])}>${l}</button>`).join('')}</div><label>Kirchensteuer</label><div class="chips" role="group" aria-label="Kirchensteuer">${[[0,'keine'],[8,'8 %'],[9,'9 %']].map(([v,l])=>`<button class="chip${kistWert()===v?' on':''}" aria-pressed="${kistWert()===v}" style="min-height:44px" ${act('setKist',[v])}>${l}</button>`).join('')}</div><div class="note">${kistWert()?'Mit Kirchensteuer gilt '+pct3(kirchSatz(kistWert()))+' % statt 26,375 %.':''}</div><button class="btn primary" ${act('setFx')}>Übernehmen</button><button class="btn o" ${act('fxToggle',[false])}>Abbrechen</button>`:`<button class="btn o" ${act('fxToggle',[true])}>✎ Annahmen bearbeiten</button><div class="mut" style="margin-top:6px">Rendite ${fm(P.r)} % · Inflation ${fm(P.inf)} % · Entnahme ${eur(P.wm)}/Mon. · ${P.wy} J. · Steuer ${pct3(P.kt)} % (Teilfreistellung ${fm(P.tf)} %${kistWert()?', Kirchensteuer '+kistWert()+' %':''})</div>`;
-const msg=!N.ok?`<div class="neg p">Die Zielzahl ${eur(P.F)} wird in 60 Jahren nicht erreicht. Mehr sparen, weniger Fixkosten oder höhere Rendite nötig.</div>`:N.dep?`<div class="neg p">Kapital reicht nur bis Jahr ${fm(N.ya+N.dep)} (${N.dep} J. Entnahme). Nachhaltig möglich: ${eur(mx)}/Monat.</div>`:`<div class="pos">✓ Kapital reicht für die gesamte Entnahmedauer.</div>`;
-return P_('[Entnahme] Fuck-Off-Rechner',`<div class="g2">${kp(N.ok?fm(N.ya)+' J.':'–','bis Fuck-Off-Zahl (ca. '+(N.ok?y0+Math.ceil(N.ya):'–')+')')}${kp(eur(N.vs),'Kapital bei Start · real '+eur(real(N.vs)))}${kp(eur(N.net/(12*yrsW)),'Ø Entnahme netto / Monat','pos')}${kp(eur(N.tax),'Steuer in der Entnahme')}${kp(N.dep?'leer in Jahr '+fm(N.ya+N.dep):'reicht ✓','Kapital',N.dep?'neg':'pos')}${kp(eur(N.rest),'Restkapital nach '+P.wy+' J.')}${kp(eur(mx),'max. nachhaltige Entnahme/Mon. (brutto)')}${kp(fm(rate)+' %','Entnahmerate zu Beginn',rate>4?'neg':'pos')}</div>`+msg+lc(rows,['Normal','Pessimistisch','Optimistisch'],['var(--or)','var(--mut)','var(--mut)'],{dash:1})+`<div class="mut" style="margin-top:6px">Vermögen über die Zeit: erst Ansparen (Ø Sparleistung ${eur(P.sr)}/Mon.), ab Erreichen der Zielzahl Entnahme. Szenarien ±${sp} % Rendite. Tippen/Ziehen zeigt Jahr und Werte.</div>`+`<div class="hatch"></div>`+`<div class="tbl-wrap"><table style="border-collapse:collapse;width:100%;font-size:11px"><tr><th align="left">Szenario</th><th align="right">Rendite</th><th align="right">Start nach</th><th align="right">Rest</th></tr>${[['Pessimistisch',P.r-sp,Pe],['Normal',P.r,N],['Optimistisch',P.r+sp,O]].map(([n,r,x])=>`<tr><td style="padding:6px 4px;border-bottom:1px solid var(--ln)">${n}</td><td align="right" style="border-bottom:1px solid var(--ln)">${fm(r)} %</td><td align="right" style="border-bottom:1px solid var(--ln)">${x.ok?fm(x.ya)+' J.':'–'}</td><td align="right" style="border-bottom:1px solid var(--ln)" class="${x.dep?'neg':''}">${x.dep?'leer J. '+fm(x.ya+x.dep):eur(x.rest)}</td></tr>`).join('')}</table></div>`+`<div class="hatch"></div>`+`<div class="mut" style="margin-top:6px">${basisText()}</div>`+edit+`<div class="note">Vereinfachung: Rendite nach Kosten, Steuer nur auf den Gewinnanteil jeder Entnahme (Pauschbetrag ${eur(P.pb)}/Jahr), keine Vorabpauschale, keine Verlustverrechnung über Jahre; Kirchensteuer nur, wenn gewählt. Alle Annahmen: Tab Steuer. Keine Anlageberatung.</div>`)}
+const edit=fxEdit?`<div class="fb"><div class="row"><div><label>Ausgaben/Mon. €</label><input id="fe" type="number" inputmode="decimal" aria-label="Ausgaben pro Monat in Euro" value="${S.f.exp}" placeholder="${Math.round(ausgabenBasis().wert)}"></div><div><label>Entnahme % (Zielzahl)</label><input id="fw" type="number" step="0.1" aria-label="Entnahme in Prozent (Zielzahl)" value="${S.f.wr}"></div></div><div class="row"><div><label>Entnahme/Monat €</label><input id="fm" type="number" inputmode="decimal" aria-label="Entnahme pro Monat in Euro" value="${S.f.wm||''}" placeholder="${Math.round(P.wm)}"></div><div><label>Dauer (Jahre)</label><input id="fy" type="number" aria-label="Dauer in Jahren" value="${P.wy}"></div></div><div class="row"><div><label>Rendite % p.a.</label><input id="fr" type="number" step="0.1" aria-label="Rendite in Prozent pro Jahr" value="${S.f.r}"></div><div><label>Inflation %</label><input id="fi" type="number" step="0.1" aria-label="Inflation in Prozent" value="${P.inf}"></div></div><label>Fuck-Off-Zahl € (leer = automatisch)</label><input id="ftarget" type="number" inputmode="decimal" aria-label="Fuck-Off-Zahl in Euro" value="${S.f.fireTarget||''}" placeholder="${Math.round(ausgabenBasis().wert*12/(wrOf()/100))}"><label class="chk"><input type="checkbox" aria-label="Entnahme steigt mit Inflation" id="fx_wi" ${P.wi?'checked':''}> Entnahme steigt mit Inflation</label><label>Teilfreistellung (wie in der Prognose)</label><div class="chips" role="group" aria-label="Teilfreistellung">${[[30,'Aktien-ETF 30 %'],[15,'Misch 15 %'],[0,'Keine 0 %']].map(([v,l])=>`<button class="chip${P.tf===v?' on':''}" aria-pressed="${P.tf===v}" style="min-height:44px" ${act('setTf',[v])}>${l}</button>`).join('')}</div><label>Kirchensteuer</label><div class="chips" role="group" aria-label="Kirchensteuer">${[[0,'keine'],[8,'8 %'],[9,'9 %']].map(([v,l])=>`<button class="chip${kistWert()===v?' on':''}" aria-pressed="${kistWert()===v}" style="min-height:44px" ${act('setKist',[v])}>${l}</button>`).join('')}</div>${kistWert()?'<div class="note">Mit Kirchensteuer gilt '+pct3(kirchSatz(kistWert()))+' % statt 26,375 %.</div>':''}<div class="row"><button class="btn o" ${act('fxToggle',[false])}>Abbrechen</button><button class="btn primary" ${act('setFx')}>Annahmen speichern</button></div></div>`:`<button class="btn o" ${act('fxToggle',[true])}>Annahmen ändern</button><div class="mut" style="margin-top:6px">Rendite ${fm(P.r)} % · Inflation ${fm(P.inf)} % · Entnahme ${eur(P.wm)}/Mon. · ${P.wy} J. · Steuer ${pct3(P.kt)} % (Teilfreistellung ${fm(P.tf)} %${kistWert()?', Kirchensteuer '+kistWert()+' %':''})</div>`;
+const msg=!N.ok?`<div class="neg p">Die Zielzahl ${eur(P.F)} wird in 60 Jahren nicht erreicht. Mehr sparen, weniger Fixkosten oder höhere Rendite nötig.</div>`:N.dep?`<div class="neg p">Kapital reicht nur bis Jahr ${fm(N.ya+N.dep)} (${N.dep} J. Entnahme). Nachhaltig möglich: ${eur(mx)}/Monat.</div>`:`<div class="pos">Dein Kapital reicht für die gesamte Entnahmedauer.</div>`;
+return P_('[Entnahme] Fuck-Off-Rechner',`<div class="g2">${kp(N.ok?y0+Math.ceil(N.ya):'–',N.ok?'Start, in '+fm(N.ya)+' Jahren':'Start')}${kp(eur(N.vs),'Kapital bei Start, heute '+eur(real(N.vs))+' wert')}${kp(eur(N.net/(12*yrsW)),'Entnahme netto im Monat')}${kp(eur(mx),'höchstens pro Monat, brutto')}</div>`+msg+lc(rows,['Normal','Pessimistisch','Optimistisch'],['var(--or)','var(--mut)','var(--mut)'],{dash:1})+``+edit+`<details class="mehr"><summary>Einzelwerte und Szenarien</summary><div class="li"><span>Steuer in der Entnahme</span><b>${eur(N.tax)}</b></div><div class="li"><span>Übrig nach ${P.wy} Jahren</span><b>${eur(N.rest)}</b></div><div class="li"><span>Entnahmerate zu Beginn</span><b class="${rate>4?'neg':''}">${fm(rate)} %</b></div><div class="tw"><table class="pvt"><tr><th>Szenario</th><th>Rendite</th><th>Start nach</th><th>Rest</th></tr>${[['Pessimistisch',P.r-sp,Pe],['Normal',P.r,N],['Optimistisch',P.r+sp,O]].map(([n,r,x])=>`<tr><td>${n}</td><td>${fm(r)} %</td><td>${x.ok?fm(x.ya)+' J.':'–'}</td><td class="${x.dep?'neg':''}">${x.dep?'leer J. '+fm(x.ya+x.dep):eur(x.rest)}</td></tr>`).join('')}</table></div></details>`+mehr('So wird gerechnet',`Erst Ansparen mit ${eur(P.sr)} im Monat, ab der Zielzahl Entnahme. Szenarien mit ±${sp} % Rendite. ${basisText()}. Vereinfachung: Rendite nach Kosten, Steuer nur auf den Gewinnanteil jeder Entnahme (Pauschbetrag ${eur(P.pb)}/Jahr), keine Vorabpauschale, keine Verlustverrechnung über Jahre; Kirchensteuer nur, wenn gewählt. Alle Annahmen stehen unter Steuer. Keine Anlageberatung.`))}
 const P_=P;
 W.fxToggle=v=>{fxEdit=v;render()};
 W.setFx=()=>{const g=i=>parseFloat(String($(i).value).replace(',','.')),f=S.f;f.exp=$('fe').value;f.wr=g('fw')||DEFAULT_WR_PCT;f.r=isFinite(g('fr'))?g('fr'):6;f.wm=g('fm')||0;f.wy=Math.max(1,Math.min(80,g('fy')||30));f.inf=isFinite(g('fi'))?g('fi'):2;f.fireTarget=g('ftarget')>0?g('ftarget'):'';f.wi=$('fx_wi').checked;fxEdit=false;save();render()};
 W.setTf=v=>{S.f.tf=v;save();render()};W.setKist=v=>{S.f.kist=v;save();render()};
-const _fire2=V.fire;V.fire=()=>_fire2().replace(/<div class="hatch"><\/div><div class="row"><div><label>Ausgaben\/Mon\. €<\/label>[\s\S]*?data-click="setF">Übernehmen<\/button>/,'')+fxHTML();
+const _fire2=V.fire;V.fire=()=>_fire2()+fxHTML();
 const _render2=render;W.render=function(){if(tab!==lastT){fxEdit=false;lastT=tab}_render2()};
 
 
   /* ===== Prognose-Reiter nach Vorbild "Prognose Radar" ===== */
   const prCss = ''
-    + '.prw .row{align-items:center}.prw .row>*{flex:initial}.prw .row>input{flex:1}.prw .u{color:var(--mut);font-size:11px;min-width:34px}'
-    + '.prw input[type=range]{border:0;padding:0;accent-color:var(--or);margin:6px 0 0}'
-    + '.prw .chips{display:flex;flex-wrap:wrap;gap:6px}.prw .chip{font:inherit;font-size:11px;padding:7px 9px;border:1px solid var(--ln);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer;width:auto;margin:0;letter-spacing:0;text-transform:none}.prw .chip.on{border-color:var(--active-border);background:var(--active-bg);color:var(--active-ink)}'
-    + '.prw .chk{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:var(--ink)}.prw .chk input{appearance:none;-webkit-appearance:none;width:16px;height:16px;padding:0;border:1px solid var(--or);margin:0;border-radius:0;display:grid;place-items:center;flex:none}.prw .chk input:checked{background:var(--orb)}.prw .chk input:checked::after{content:"✓";color:var(--on-orb);font-size:11px}'
-    + '.prw .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.prw .k.hi b{color:var(--ort)}.prw .k.big{grid-column:1/-1}.prw .k.big b{font-size:32px;color:var(--ink)}.prw .k.big.hi b{color:var(--ort)}'
-    + '.prw .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--mut);margin-top:8px;letter-spacing:.08em;text-transform:uppercase}.prw .leg i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px}'
-    + '.prw .tw{overflow-x:auto;max-width:100%;min-width:0}.prw table{border-collapse:collapse;width:100%;font-size:11px;white-space:normal}.prw th,.prw td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--ln)}.prw th{color:var(--mut);font-weight:500;font-size:10px;letter-spacing:.1em;text-transform:uppercase}.prw th:first-child,.prw td:first-child{text-align:left}'
-    + '.prw .al{border:1px solid var(--ln);border-radius:14px;padding:8px 10px;margin-top:6px;font-size:11px}.prw .al.w{border-color:var(--or);background:linear-gradient(90deg,var(--orl),transparent)}.prw .al small{color:var(--mut);display:block;letter-spacing:.06em}.prw .al .chip{padding:3px 8px;margin-left:4px}.prw #pr_ks .chip{min-height:44px}';
+    ;
   const prStyle = document.createElement('style'); prStyle.textContent = prCss; document.head.appendChild(prStyle);
 
   const PR = { v: null, c: { tx: true, ex: false, wi: true }, pre: 0, lump: [], last: {} };
@@ -237,30 +235,28 @@ const _render2=render;W.render=function(){if(tab!==lastT){fxEdit=false;lastT=tab
     const v = id => esc(String(PR.v[id])), ck = id => PR.c[id] ? ' checked' : '';
     const inp = (id, label, unit, step, mode) => '<label>' + label + '</label><div class="row"><input type="number" aria-label="' + label + '" id="pr_' + id + '" inputmode="' + (mode || 'decimal') + '" value="' + v(id) + '"' + (step ? ' step="' + step + '"' : '') + '><span class="u">' + unit + '</span></div>';
     return '<div class="prw">'
-      + prPanel('<h2>[Daten] Meine Zahlen</h2><div class="g2"><div class="k"><b>' + eur(nn()) + '</b><span>Net Worth</span></div><div class="k"><b>' + eur(avg().s) + '</b><span>Ø investiert / Monat</span></div></div><button class="btn primary" id="pr_fm">Plan aus meinen Zahlen</button><div class="note">Übernimmt Net Worth als Startkapital, Ø Investiertes als Sparrate sowie Rendite und Ausgaben aus dem Tab Fuck Off.</div>')
-      + prPanel('<h2>[Eingabe] Kapital</h2>'
+      + prPanel('<h2>So viel könnte es werden</h2><div class="kpis">'
+        + '<div class="k big hi"><b id="pr_o1">–</b><span>nach <span id="pr_yl2"></span> Jahren, nach Steuer</span></div>'
+        + [['o2','in heutiger Kaufkraft'],['o3','Eingezahlt'],['o4','Gewinn vor Steuer'],['o5','Steuer'],['o6','Rendite nach Steuer'],['o7','Rendite nach Inflation'],['o8','verdoppelt sich nach']].map(x => '<div class="k"><b id="pr_' + x[0] + '">–</b><span>' + x[1] + '</span></div>').join('')
+        + '<div id="pr_wp" class="kpis" style="display:none;grid-column:1/-1;border-top:1px solid var(--ln);padding-top:14px"><div class="k hi"><b id="pr_w1">–</b><span>Ø Entnahme netto / Monat</span></div><div class="k"><b id="pr_w4">–</b><span>Kapital</span></div><div class="k"><b id="pr_w2">–</b><span>Steuer (Entnahme)</span></div><div class="k"><b id="pr_w3">–</b><span>Restkapital</span></div></div></div>')
+      + prPanel('<h2>Verlauf</h2><svg role="img" aria-label="Prognosekurve über die Laufzeit: Vermögen nominal, real und eingezahlt" class="chart" id="pr_ch" viewBox="0 0 360 200"></svg><div class="leg"><span><i style="background:var(--or)"></i>Normal</span><span><i style="background:var(--mut)"></i>Pessimistisch und optimistisch</span><span><i style="background:var(--ink)"></i>Eingezahlt</span><span><i style="background:var(--or);opacity:.45"></i>In heutiger Kaufkraft</span></div><h3>Endwert je Szenario</h3><div class="tw"><table id="pr_sc"></table></div>')
+      + prPanel('<h2>Deine Annahmen</h2><button class="btn o" id="pr_fm">Aus meinen Zahlen übernehmen</button>'
         + inp('s0', 'Startkapital', 'EUR') + inp('sm', 'Sparrate / Monat', 'EUR') + inp('dyn', 'Sparrate steigt jährlich um', '%', '0.5')
         + '<label>Laufzeit · <span id="pr_yl">' + v('y') + '</span> Jahre</label><input aria-label="Laufzeit in Jahren" type="range" id="pr_y" min="1" max="50" value="' + v('y') + '">'
-        + '<div class="hatch"></div><h2>[Layer] Einmalzahlungen</h2>'
-        + '<div class="row"><input aria-label="Jahr der Einmalzahlung" type="number" id="pr_ly" placeholder="Jahr" inputmode="numeric"><input aria-label="Betrag der Einmalzahlung in Euro" type="number" id="pr_la" placeholder="± EUR" inputmode="decimal"><button class="chip on" id="pr_lb" aria-label="Einmalzahlung hinzufügen">+</button></div><div id="pr_ll"></div>'
-        + '<div class="hatch"></div><h2>[Layer] Rendite</h2><div class="chips" id="pr_pre"></div>'
-        + inp('r', 'Erwartete Rendite p.a. (brutto)', '%', '0.1') + inp('ter', 'Kosten (TER) p.a.', '%', '0.05') + inp('sp', 'Szenario-Spanne (±)', '%', '0.5')
-        + '<div class="hatch"></div><h2>[Layer] Inflation &amp; Steuer</h2>'
+        + '<h3>Erwartete Rendite</h3><div class="chips" id="pr_pre"></div>' + inp('r', 'Rendite pro Jahr, vor Kosten', '%', '0.1')
+        + '<details class="mehr"><summary>Einmalzahlungen</summary>'
+        + '<div class="row"><input aria-label="Jahr der Einmalzahlung" type="number" id="pr_ly" placeholder="Jahr" inputmode="numeric"><input aria-label="Betrag der Einmalzahlung in Euro" type="number" id="pr_la" placeholder="± EUR" inputmode="decimal"><button class="btn o" id="pr_lb">Hinzufügen</button></div><div id="pr_ll"></div></details>'
+        + '<details class="mehr"><summary>Kosten, Inflation und Steuer</summary>' + inp('ter', 'Kosten (TER) p.a.', '%', '0.05') + inp('sp', 'Szenario-Spanne (±)', '%', '0.5')
         + inp('inf', 'Inflation p.a.', '%', '0.1')
         + '<label class="chk" style="margin-top:8px"><input aria-label="Steuer berücksichtigen" type="checkbox" id="pr_tx"' + ck('tx') + '>Steuer berücksichtigen</label>'
-        + '<div id="pr_txo">' + inp('tr', 'Steuersatz (Abgeltung+Soli)', '%', '0.001') + '<label>Teilfreistellung</label><div class="chips" id="pr_tf"></div>' + '<label>Kirchensteuer</label><div class="chips" id="pr_ks" role="group" aria-label="Kirchensteuer"></div><div class="note" id="pr_ksn"></div>' + inp('fb', 'Sparerpauschbetrag (gesamt)', 'EUR') + '</div>')
-      + prPanel('<h2>[Phase 2] Entnahme</h2><label class="chk"><input aria-label="Entnahmephase aktivieren" type="checkbox" id="pr_ex"' + ck('ex') + '>Entnahmephase aktivieren</label>'
+        + '<div id="pr_txo">' + inp('tr', 'Steuersatz (Abgeltung+Soli)', '%', '0.001') + '<label>Teilfreistellung</label><div class="chips" id="pr_tf"></div>' + '<label>Kirchensteuer</label><div class="chips" id="pr_ks" role="group" aria-label="Kirchensteuer"></div><div class="note" id="pr_ksn"></div>' + inp('fb', 'Sparerpauschbetrag (gesamt)', 'EUR') + '</div></details>')
+      + prPanel('<h2>Danach Geld entnehmen</h2><label class="chk"><input aria-label="Entnahmephase aktivieren" type="checkbox" id="pr_ex"' + ck('ex') + '>Entnahme mitrechnen</label>'
         + '<div id="pr_exo" style="display:none">' + inp('wm', 'Entnahme / Monat (brutto)', 'EUR') + inp('wy', 'Entnahme-Dauer', 'Jahre', '', 'numeric') + '<label class="chk"><input aria-label="Entnahme steigt mit Inflation" type="checkbox" id="pr_wi"' + ck('wi') + '>Entnahme steigt mit Inflation</label></div>')
-      + prPanel('<h2>[Ergebnis] Normalfall</h2><div class="kpis">'
-        + '<div class="k big hi"><b id="pr_o1">–</b><span>Endwert netto (nominal)</span></div>'
-        + [['o2','Kaufkraft heute'],['o3','Eingezahlt'],['o4','Gewinn brutto'],['o5','Steuer'],['o6','Ø Rendite netto p.a.'],['o7','Real-Rendite p.a.'],['o8','Verdopplung nach']].map(x => '<div class="k"><b id="pr_' + x[0] + '">–</b><span>' + x[1] + '</span></div>').join('')
-        + '<div id="pr_wp" class="kpis" style="display:none;grid-column:1/-1;border-top:1px solid var(--ln);padding-top:14px"><div class="k hi"><b id="pr_w1">–</b><span>Ø Entnahme netto / Monat</span></div><div class="k"><b id="pr_w4">–</b><span>Kapital</span></div><div class="k"><b id="pr_w2">–</b><span>Steuer (Entnahme)</span></div><div class="k"><b id="pr_w3">–</b><span>Restkapital</span></div></div></div>')
-      + prPanel('<h2>[Ziele] Wann erreicht?</h2><div class="tw"><table id="pr_gt"></table></div><div class="note">Kaufkraft-bereinigt (nach Inflation, Wert in heutigen Euro). Basis: dein Net Worth gegen die Ziele aus dem Tab Fuck Off.</div>')
-      + prPanel('<h2>[Verlauf] Vermögen</h2><svg role="img" aria-label="Prognosekurve über die Laufzeit: Vermögen nominal, real und eingezahlt" class="chart" id="pr_ch" viewBox="0 0 360 200"></svg><div class="leg"><span><i style="background:var(--or)"></i>Normal</span><span><i style="background:var(--mut)"></i>Pess./Opt.</span><span><i style="background:var(--ink)"></i>Eingezahlt</span><span><i style="background:var(--or);opacity:.45"></i>Real</span></div><div class="hatch"></div><h2>[Szenarien] Endwert netto</h2><div class="tw"><table id="pr_sc"></table></div>')
-      + prPanel('<h2 id="pr_fh">[Feed] Hinweise</h2><div id="pr_fd"></div>')
-      + prPanel('<h2>[Replay] Jahresübersicht</h2><div class="tw"><table id="pr_tb"></table></div>')
-      + prPanel('<h2>[Pläne] Speichern &amp; Vergleichen</h2><div class="row"><input aria-label="Name des Plans" type="text" id="pr_pn" placeholder="Name, z. B. ETF 300 €"><button class="chip on" id="pr_ps">Speichern</button></div><div id="pr_pl"></div><div class="tw" style="margin-top:10px"><table id="pr_pc"></table></div>')
-      + '<p class="note">Modellannahmen: thesaurierender ETF, Sparrate am Monatsende, Rendite nach TER, Steuer einmalig am Ende auf den Gewinn (bei aktiver Entnahme anteilig je Entnahme; der Pauschbetrag gilt dann pro Jahr) (nach Teilfreistellung und Pauschbetrag). Vorabpauschale, Verlustverrechnung und Währungseffekte nicht berücksichtigt; Kirchensteuer nur, wenn gewählt. Startkapital und Sparrate sind aus Net Worth und Ø Investiert vorbelegt. Vergangene Renditen sind keine Garantie. Keine Anlageberatung.</p>'
+      + prPanel('<h2>Wann erreichst du deine Ziele?</h2><div class="tw"><table id="pr_gt"></table></div><div class="note">In heutigen Euro, gerechnet ab deinem Nettovermögen.</div>')
+      + prPanel('<h2 id="pr_fh">Hinweise</h2><div id="pr_fd"></div>')
+      + prPanel('<details class="mehr solo"><summary>Jahr für Jahr</summary><div class="tw"><table id="pr_tb"></table></div></details>')
+      + prPanel('<h2>Pläne speichern und vergleichen</h2><div class="row"><input aria-label="Name des Plans" type="text" id="pr_pn" placeholder="Name, z. B. ETF 300 €"><button class="btn o" id="pr_ps">Plan speichern</button></div><div id="pr_pl"></div><div class="tw" style="margin-top:10px"><table id="pr_pc"></table></div>')
+      + mehr('So wird gerechnet', 'Thesaurierender ETF, Sparrate am Monatsende, Rendite nach TER, Steuer einmalig am Ende auf den Gewinn (bei aktiver Entnahme anteilig je Entnahme; der Pauschbetrag gilt dann pro Jahr) (nach Teilfreistellung und Pauschbetrag). Vorabpauschale, Verlustverrechnung und Währungseffekte nicht berücksichtigt; Kirchensteuer nur, wenn gewählt. Startkapital und Sparrate sind aus deinem Nettovermögen und deinem monatlichen Investieren vorbelegt. Vergangene Renditen sind keine Garantie. Keine Anlageberatung.')
       + '</div>';
   }
 
@@ -307,7 +303,7 @@ const _render2=render;W.render=function(){if(tab!==lastT){fxEdit=false;lastT=tab
     if (!pe('s0')) return;
     const P = { s0: pn('s0'), sm: pn('sm'), dyn: pn('dyn'), y: Math.max(1, Math.round(pn('y'))), r: pn('r'), ter: pn('ter'), sp: pn('sp'), inf: pn('inf'), tx: pe('tx').checked, tr: kistWert() ? kirchSatz(kistWert()) : pn('tr'), tf: tfWert(), fb: pn('fb'), ex: pe('ex').checked, wm: pn('wm'), wy: Math.max(1, Math.round(pn('wy'))), wi: pe('wi').checked, lump: PR.lump };
     P.T = P.y + (P.ex ? P.wy : 0);
-    $('pr_yl').textContent = P.y; $('pr_ksn').textContent = kistWert() ? 'Mit Kirchensteuer gilt ' + pct3(kirchSatz(kistWert())) + ' % statt des Steuersatzes oben.' : '';$('pr_txo').style.display = P.tx ? '' : 'none'; $('pr_exo').style.display = P.ex ? '' : 'none';
+    $('pr_yl').textContent = P.y; $('pr_yl2').textContent = P.y; $('pr_ksn').textContent = kistWert() ? 'Mit Kirchensteuer gilt ' + pct3(kirchSatz(kistWert())) + ' % statt des Steuersatzes oben.' : '';$('pr_txo').style.display = P.tx ? '' : 'none'; $('pr_exo').style.display = P.ex ? '' : 'none';
     const SC = [['Pessimistisch', P.r - P.sp], ['Normal', P.r], ['Optimistisch', P.r + P.sp]].map(([n, r]) => { const a = prSim(r, P); return { n, r, a, f: prFin(a, P) }; });
     const M = SC[1], f = M.f, set = (id, t) => { $('pr_' + id).textContent = t; };
     set('o1', prE(f.net)); set('o2', prE(f.real)); set('o3', prE(f.l.inv)); set('o4', prE(f.g)); set('o5', prE(f.t));
@@ -315,7 +311,7 @@ const _render2=render;W.render=function(){if(tab!==lastT){fxEdit=false;lastT=tab
     set('o6', prP(rn)); set('o7', prP(rr));
     const dbl = rn > 0 ? Math.log(2) / Math.log(1 + rn / 100) : null; set('o8', dbl ? dbl.toFixed(1).replace('.', ',') + ' J.' : '–');
     PR.last = { net: f.net, real: f.real, r: P.r, y: P.y }; $('pr_wp').style.display = P.ex ? '' : 'none';
-    if (P.ex) { const w = M.a.w, last = M.a[M.a.length - 1], yw = w.dep ? Math.max(1, w.dep - P.y) : P.wy; set('w1', prE(w.net / (12 * yw))); set('w2', prE(w.tax)); set('w3', prE(last.v)); set('w4', w.dep ? 'leer in Jahr ' + w.dep : 'reicht ✓'); }
+    if (P.ex) { const w = M.a.w, last = M.a[M.a.length - 1], yw = w.dep ? Math.max(1, w.dep - P.y) : P.wy; set('w1', prE(w.net / (12 * yw))); set('w2', prE(w.tax)); set('w3', prE(last.v)); set('w4', w.dep ? 'leer in Jahr ' + w.dep : 'reicht'); }
     const f4 = Number(fireF()) || 0, fxk = Number(fixk()) || 0, t5 = Number(S.f && S.f.runway5Target) > 0 ? Number(S.f.runway5Target) : 120 * fxk, n5 = S.f && typeof S.f.runway5Name === 'string' && S.f.runway5Name.trim() ? esc(S.f.runway5Name.trim()) : 'Stufe 5 · Eigenes Ziel';
     const GOALS = [['Stufe 4 · Fuck-Off-Zahl', f4], [n5, t5], ['Meilenstein', 250000], ['Meilenstein', 500000], ['Meilenstein', 1000000]].filter(x => x[1] > 0);
     const hit = (a, t) => { for (const d of a) { if (d.y > P.y) break; if (d.v / Math.pow(1 + P.inf / 100, d.y) >= t) return d.y; } return null; };
@@ -336,20 +332,20 @@ const _render2=render;W.render=function(){if(tab!==lastT){fxEdit=false;lastT=tab
     $('pr_ch').innerHTML = g;
     $('pr_sc').innerHTML = '<tr><th>Szenario</th><th>Rendite</th><th>Netto</th><th>Real</th></tr>' + SC.map(s => '<tr><td>' + s.n + '</td><td>' + prP(s.r) + '</td><td>' + prE(s.f.net) + '</td><td>' + prE(s.f.real) + '</td></tr>').join('');
     const A = [];
-    if (rr <= 0) A.push(['w', 'CRIT · Real-Rendite ≤ 0', 'Inflation (' + prP(P.inf) + ') frisst die Rendite nach Kosten.']);
-    if (SC[0].f.real < f.l.inv) A.push(['w', 'WARN · Pessimistisch real unter Einzahlung', 'Kaufkraft im Szenario ' + prP(SC[0].r) + ': ' + prE(SC[0].f.real) + ' bei ' + prE(f.l.inv) + ' Einzahlung.']);
-    if (P.r > 10) A.push(['w', 'WARN · Rendite > 10 % p.a.', 'Langfristig sehr ambitioniert; Aktienmärkte liegen historisch oft bei 6–9 %.']);
-    if (P.tx && f.g * (1 - P.tf / 100) < P.fb && f.g > 0) A.push(['', 'INFO · Gewinn unter Pauschbetrag', 'Es fällt rechnerisch keine Steuer an.']);
-    A.push(['', 'INFO · Kosteneffekt', 'TER ' + prP(P.ter) + ' kostet über ' + P.y + ' Jahre ca. ' + prE(prSim(P.r, { ...P, ter: 0, ex: false })[P.y].v - M.a[P.y].v) + ' Endwert (brutto).']);
-    A.push(['', 'INFO · Steuer-Anteil', f.g > 0 ? prP(f.t / f.g * 100) + ' des Gewinns gehen an das Finanzamt.' : 'Kein Gewinn.']);
-    if (P.ex && M.a.w.dep) A.unshift(['w', 'CRIT · Kapital aufgebraucht', 'Im Normalfall ist das Vermögen in Jahr ' + M.a.w.dep + ' leer. Entnahme senken oder Laufzeit/Sparrate erhöhen.']);
+    if (rr <= 0) A.push(['w', 'Nach Inflation bleibt kein Gewinn', 'Inflation (' + prP(P.inf) + ') frisst die Rendite nach Kosten.']);
+    if (SC[0].f.real < f.l.inv) A.push(['w', 'Im schlechten Fall verlierst du Kaufkraft', 'Kaufkraft im Szenario ' + prP(SC[0].r) + ': ' + prE(SC[0].f.real) + ' bei ' + prE(f.l.inv) + ' Einzahlung.']);
+    if (P.r > 10) A.push(['w', 'Mehr als 10 % Rendite ist sehr hoch angesetzt', 'Langfristig sehr ambitioniert; Aktienmärkte liegen historisch oft bei 6–9 %.']);
+    if (P.tx && f.g * (1 - P.tf / 100) < P.fb && f.g > 0) A.push(['', 'Gewinn unter dem Pauschbetrag', 'Es fällt rechnerisch keine Steuer an.']);
+    A.push(['', 'Was die Kosten ausmachen', 'TER ' + prP(P.ter) + ' kostet über ' + P.y + ' Jahre ca. ' + prE(prSim(P.r, { ...P, ter: 0, ex: false })[P.y].v - M.a[P.y].v) + ' Endwert (brutto).']);
+    A.push(['', 'Anteil der Steuer', f.g > 0 ? prP(f.t / f.g * 100) + ' des Gewinns gehen an das Finanzamt.' : 'Kein Gewinn.']);
+    if (P.ex && M.a.w.dep) A.unshift(['w', 'Das Kapital ist vorher aufgebraucht', 'Im Normalfall ist das Vermögen in Jahr ' + M.a.w.dep + ' leer. Entnahme senken oder Laufzeit/Sparrate erhöhen.']);
     $('pr_fd').innerHTML = A.map(a => '<div class="al ' + a[0] + '"><small>' + a[1] + '</small><span>' + a[2] + '</span></div>').join('');
-    $('pr_fh').textContent = 'Hinweise · Alerts ' + A.filter(a => a[0]).length;
+    $('pr_fh').textContent = 'Hinweise';
     $('pr_tb').innerHTML = '<tr><th>Jahr</th><th>Eingezahlt</th><th>Wert</th><th>Real</th></tr>' + M.a.slice(1).map(d => '<tr><td>' + d.y + '</td><td>' + prE(d.inv) + '</td><td>' + prE(d.v) + '</td><td>' + prE(d.v / Math.pow(1 + P.inf / 100, d.y)) + '</td></tr>').join('');
     if (typeof blurNums === 'function') blurNums();
   }
   function prLumps() {
-    $('pr_ll').innerHTML = PR.lump.map((l, i) => '<div class="al"><small>Jahr ' + l.y + '</small>' + (l.a > 0 ? '+' : '') + prE(l.a) + '<button class="chip" aria-label="Löschen" data-i="' + i + '" style="float:right">×</button></div>').join('');
+    $('pr_ll').innerHTML = PR.lump.map((l, i) => '<div class="al"><small>Jahr ' + l.y + '</small>' + (l.a > 0 ? '+' : '') + prE(l.a) + '<button class="btn x" aria-label="Einmalzahlung löschen" data-i="' + i + '">' + ic('muell') + '</button></div>').join('');
     $('pr_ll').querySelectorAll('button').forEach(b => b.onclick = () => { PR.lump.splice(+b.dataset.i, 1); prLumps(); prRun(); });
   }
   function prPlanUi() {

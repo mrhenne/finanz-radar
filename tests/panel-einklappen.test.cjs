@@ -14,7 +14,7 @@ const entschluesseln = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").rep
 const panel = (html, key) => {
   const i = html.indexOf(`data-pk="${key.replace(/&/g, '&amp;')}"`);
   if (i < 0) return '';
-  const j = html.indexOf('<div class="panel"', i + 1);
+  const j = html.indexOf('<div class="panel', i + 1);
   return html.slice(i, j < 0 ? undefined : j);
 };
 // Führt die Aktion des Panel-Kopfs aus, so wie ein Klick (Dispatcher: window[fn](...args)).
@@ -34,10 +34,10 @@ test('Panel „Gold & Edelmetalle“ lässt sich einklappen und wieder aufklappe
   assert.ok(panel(html, key).includes('Maple Leaf'), 'offen: Inhalt sichtbar');
   html = klick(a, key);
   assert.ok(!panel(html, key).includes('Maple Leaf'), 'eingeklappt: Inhalt weg');
-  assert.ok(panel(html, key).includes('>▸<'), 'eingeklappt: Pfeil ▸');
+  assert.match(panel(html, key), /aria-expanded="false"/);
   html = klick(a, key);
   assert.ok(panel(html, key).includes('Maple Leaf'), 'wieder offen: Inhalt da');
-  assert.ok(panel(html, key).includes('>▾<'), 'wieder offen: Pfeil ▾');
+  assert.match(panel(html, key), /aria-expanded="true"/);
 });
 
 test('Gegenprobe: Panel „Aktien“ (ohne Sonderzeichen) klappt ein und auf', () => {
@@ -46,10 +46,10 @@ test('Gegenprobe: Panel „Aktien“ (ohne Sonderzeichen) klappt ein und auf', (
   const key = 'assets:Aktien';
   let html = klick(a, key);
   assert.ok(!panel(html, key).includes('Aktie X'), 'eingeklappt');
-  assert.ok(panel(html, key).includes('>▸<'));
+  assert.match(panel(html, key), /aria-expanded="false"/);
   html = klick(a, key);
   assert.ok(panel(html, key).includes('Aktie X'), 'aufgeklappt');
-  assert.ok(panel(html, key).includes('>▾<'));
+  assert.match(panel(html, key), /aria-expanded="true"/);
 });
 
 // Der Lader entfernt „&“ aus Schlüsseln (normalizeImportedState). Der Zustand muss den Neustart überleben.
@@ -63,7 +63,7 @@ test('Nach Neustart (Stand wird neu geladen) bleibt „Gold & Edelmetalle“ ein
   b.h.setTab('assets');
   let html = b.render();
   assert.ok(!panel(html, key).includes('Maple Leaf'), 'nach Neustart: eingeklappt');
-  assert.ok(panel(html, key).includes('>▸<'));
+  assert.match(panel(html, key), /aria-expanded="false"/);
   html = klick(b, key);
   assert.ok(panel(html, key).includes('Maple Leaf'), 'Klick: aufgeklappt');
 });

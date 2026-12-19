@@ -7,7 +7,7 @@ const { loadApp } = require('./harness/load-app.cjs');
 
 const decode = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const attr = (tag, name) => { const m = tag.match(new RegExp('\\s' + name + '="([^"]*)"')); return m ? decode(m[1]) : null; };
-const items = app => [...app.el('tb').innerHTML.matchAll(/<button\b([^>]*)>/g)].map(m => m[1]);
+const items = app => [...app.el('tb').innerHTML.matchAll(/<button\b([^>]*class="rail-item"[^>]*)>/g)].map(m => m[1]);
 const make = () => loadApp({ now: '2026-10-26T10:00:00Z', tz: 'Europe/Berlin' });
 
 test('Navigation rendert 6 Einträge mit aria-label und goTab-Aktion', () => {
@@ -27,7 +27,7 @@ test('genau ein Eintrag hat aria-current="page", passend zum aktiven Tab (Mehr a
   const app = make();
   const current = () => items(app).filter(a => /\saria-current="page"/.test(a)).map(a => attr(a, 'aria-label'));
   app.h.setTab('home'); app.render();
-  assert.deepEqual(current(), ['Home']);
+  assert.deepEqual(current(), ['Start']);
   app.h.setTab('cash'); app.render();
   assert.deepEqual(current(), ['Cashflow']);
   app.h.setTab('goals'); app.render();

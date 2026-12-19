@@ -53,10 +53,10 @@ test('(d) smoothPath: unter zwei Punkten leer, bei drei Punkten zwei C-Segmente'
 });
 
 test('(e) Panel-Titel: [Kat] allein ist sichtbarer Titel, der Fokus-Hero bleibt ohne sichtbaren Titel', () => {
-  const app = loadApp({ now: '2026-10-26T10:00:00Z', tz: 'Europe/Berlin' });
+  const app = loadApp({ now: '2026-10-26T10:00:00Z', tz: 'Europe/Berlin', fixture: require('./fixtures/small.json') });
   app.h.setTab('assets');
   const vermoegen = app.render();
-  assert.match(vermoegen, /cursor:pointer" data-click="tg"[^>]*>Notgroschen<\/span>/, 'Notgroschen ist als sichtbarer Titel gerendert');
+  assert.match(vermoegen, /<button type="button" class="pt"[^>]*data-click="tg"[^>]*><span>Notgroschen<\/span>/, 'Notgroschen ist als sichtbarer Titel gerendert');
   assert.doesNotMatch(vermoegen, /<span class="sr-only">Notgroschen<\/span>/, 'kein sr-only-Titel bei [Kat] allein');
   app.h.setTab('home');
   assert.match(app.render(), /<span class="sr-only">Fokus<\/span>/, 'Fokus-Hero bleibt sr-only');

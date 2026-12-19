@@ -114,7 +114,7 @@ test('Nur aktueller Wert: Anzeige ohne Kauf- und Verkaufsschaltflächen, mit Hin
   const html = a.render();
   assert.ok(html.includes('Nur aktueller Wert'));
   assert.ok(!html.includes('trdStart'), 'kein Nachkauf/Verkauf im Nur-Wert-Modus');
-  assert.ok(html.includes('G/V und Rendite: – (kein Einstand erfasst)'));
+  assert.ok(html.includes('Ohne Kaufpreis gibt es keinen Gewinn und keine Rendite.'));
 });
 
 test('Steuer: Position ohne Einstand fließt nicht als Gewinn in die Schätzung, kein NaN', () => {
@@ -137,7 +137,7 @@ test('Steuer: Einstand 0 wie fehlender Einstand behandelt', () => {
 
 test('Nur aktueller Wert: Neuanlage speichert ohne Einstand und Lots', () => {
   const a = app([]);
-  a.h.setTab('assets'); a.render();
+  a.h.setTab('assets'); a.evalApp("formAuf('as')");
   a.doc.getElementById('am').value = 'e';
   a.evalApp("setAm('e')");
   a.doc.getElementById('an').value = 'Tagesgeld Test';
@@ -154,7 +154,7 @@ test('Nur aktueller Wert: Neuanlage speichert ohne Einstand und Lots', () => {
 
 test('Neuanlage im Modus „Mit Einkaufswerten“ bleibt wie bisher', () => {
   const a = app([]);
-  a.h.setTab('assets'); a.render();
+  a.h.setTab('assets'); a.evalApp("formAuf('as')");
   a.doc.getElementById('am').value = 'd';
   a.doc.getElementById('an').value = 'Test ETF';
   a.doc.getElementById('ak').value = 'etf';
